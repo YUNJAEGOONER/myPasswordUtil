@@ -8,6 +8,7 @@ public class PasswordUtil {
 	
 	//유저DB
 	static Map<String, User> userMemory = new HashMap<>();
+	static SHA256Util sha256Util = new SHA256Util();
 	
 	public static class User{
 		
@@ -41,13 +42,8 @@ public class PasswordUtil {
 		return new String(saltArr);
 	}
 	
-	public static String mySHA256(String pw) {
-		//TODO: sha256을 구현하기
-		return "hashedPassword";
-	}
-	
 	public static String passwordGenerator(String pw, String salt) {
-		String hashedPW = mySHA256(pw + salt); //password + salt를 hash 통과
+		String hashedPW = sha256Util.toHashValue(pw + salt); //password + salt를 hash 통과
 		return new String(salt + hashedPW);
 	}
 	
@@ -69,8 +65,12 @@ public class PasswordUtil {
 		User user = userMemory.get(userId);
 		
 		//1.비밀번호에서 salt를 제거하고
-		String unsaltPW =user.getPw().substring(32);
-		String inputPW = mySHA256(pw); //입력된 비밀번호 
+		String userPW = user.getPw();
+		
+		String salt = userPW.substring(0, 32);
+		String unsaltPW = userPW.substring(32);
+	
+		String inputPW = sha256Util.toHashValue(pw + salt); //입력된 비밀번호 
 		
 		if(!unsaltPW.equals(inputPW)) throw new IllegalStateException("비밀번호가 일치하지 않습니다.");		
 		return user;
@@ -78,10 +78,35 @@ public class PasswordUtil {
 	
 	public static void main(String [] args) {
 		
-		for(int i = 0 ; i < 10 ; i ++ ) {
-			String salt = saltGenerator();
-			System.out.println("salt = " + salt);
+		
+		String id = "yunjae";
+		String password = "12345678";
+		User user1 = join(id, password);
+		
+		try{
+			User user = Login("yunjae", "12345678");
+			System.out.println("로그인 성공!!!");
 		}
+		catch (Exception e) {
+			// TODO: handle exception
+			System.out.println(e.getMessage());
+		}
+		
+		try{
+			User user = Login("yunjae", "1111");
+		}
+		catch (Exception e) {
+			System.out.println(e.getMessage());
+		}
+		
+		try{
+			User user = Login("sungju", "12345678");
+		}
+		catch (Exception e) {
+			System.out.println(e.getMessage());
+		}
+	
+	
 		
 	}
 
